@@ -578,7 +578,7 @@ export default function ServiceForm({ open, initial, onClose, onSaved, prodCost 
               <span className="text-[11px] font-semibold">Ekle</span>
             </button>
           </div>
-          <input ref={fileRef} type="file" accept="image/*" capture="environment" multiple className="hidden" onChange={(e) => { onFiles(e.target.files); e.target.value = ""; }} />
+          <input ref={fileRef} type="file" accept="image/*" multiple className="hidden" onChange={(e) => { onFiles(e.target.files); e.target.value = ""; }} />
         </div>
       </Group>
 
