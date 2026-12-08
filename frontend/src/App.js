@@ -3725,6 +3725,8 @@ function AppInner() {
 
   // ---- Teklif sepeti (mobil ile ortak) ----
   const cart = useCart();
+  // Ürünler sekmesindeki sabit sepet çubuğu (116px + 16px) açıkken yukarı/aşağı tuşları onun üstüne çıkar
+  const cartBarOn = activeTab === 'products' && (cart?.rows?.length || 0) > 0;
   // Sepeti A4 önizlemeli editöre aktar (özel fiyat editörde ürün para biriminde tutulur; sepette TL)
   const openCartInEditor = () => {
     if (!cart) return;
@@ -12878,7 +12880,7 @@ function AppInner() {
       {showScrollTop && (
         <button
           onClick={scrollToTop}
-          className="fixed bottom-20 right-6 p-3.5 bg-emerald-600 hover:bg-emerald-700 text-white rounded-full shadow-lg hover:shadow-xl transition-all duration-300 transform hover:-translate-y-1 z-50 cursor-pointer group border border-emerald-500/20"
+          className={`fixed ${cartBarOn ? 'bottom-[204px]' : 'bottom-20'} right-6 p-3.5 bg-emerald-600 hover:bg-emerald-700 text-white rounded-full shadow-lg hover:shadow-xl transition-all duration-300 transform hover:-translate-y-1 z-50 cursor-pointer group border border-emerald-500/20`}
           title="Yukarı Git"
         >
           <ChevronUp className="w-6 h-6 transition-transform group-hover:-translate-y-0.5" />
@@ -12889,7 +12891,7 @@ function AppInner() {
       {showScrollBottom && (
         <button
           onClick={scrollToBottom}
-          className="fixed bottom-6 right-6 p-3.5 bg-emerald-600 hover:bg-emerald-700 text-white rounded-full shadow-lg hover:shadow-xl transition-all duration-300 transform hover:-translate-y-1 z-50 cursor-pointer group border border-emerald-500/20"
+          className={`fixed ${cartBarOn ? 'bottom-[148px]' : 'bottom-6'} right-6 p-3.5 bg-emerald-600 hover:bg-emerald-700 text-white rounded-full shadow-lg hover:shadow-xl transition-all duration-300 transform hover:-translate-y-1 z-50 cursor-pointer group border border-emerald-500/20`}
           title="Aşağı Git"
         >
           <ChevronDown className="w-6 h-6 transition-transform group-hover:translate-y-0.5" />
