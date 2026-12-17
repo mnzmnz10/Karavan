@@ -81,6 +81,10 @@ function SectionEndDrop({ id, disabled, children }) {
 // ============================================================================
 // Akü testi: components/BatteryTest.jsx
 
+// İndirim yüzdesi yalnız gösterimde yuvarlanır; kayıttaki tam değer net tutarı tutturur
+const pctText = (p) => (Number(p) || 0).toLocaleString('tr-TR', { maximumFractionDigits: 1 });
+const round2 = (p) => Math.round((Number(p) || 0) * 100) / 100;
+
 function AppInner() {
   // Authentication states
   const [isAuthenticated, setIsAuthenticated] = useState(false);
@@ -9288,7 +9292,7 @@ function AppInner() {
                         <div className="text-right whitespace-nowrap shrink-0">
                           <span className="font-black text-slate-950 text-base tabular-nums">₺ {formatPrice(quote.total_net_price)}</span>
                           {quote.discount_percentage > 0 && (
-                            <div className="text-[11px] text-rose-500 font-extrabold mt-0.5">%{quote.discount_percentage} İndirim</div>
+                            <div className="text-[11px] text-rose-500 font-extrabold mt-0.5">%{pctText(quote.discount_percentage)} İndirim</div>
                           )}
                         </div>
                       </div>
@@ -9890,7 +9894,7 @@ function AppInner() {
                                 type="number"
                                 min="0"
                                 max="100"
-                                value={quoteDiscount || 0}
+                                value={round2(quoteDiscount)}
                                 onChange={(e) => {
                                   const pct = Math.max(0, Math.min(100, parseFloat(e.target.value) || 0));
                                   setQuoteDiscount(pct);
@@ -10154,7 +10158,7 @@ function AppInner() {
                     <div className="text-[11px] font-black uppercase tracking-wider text-white/55">Canlı Özet</div>
                     <div className="flex justify-between text-sm"><span className="text-white/70">Ara Toplam</span><span className="font-bold tabular-nums">₺ {formatPrice(calculateQuoteTotals.totalListPrice)}</span></div>
                     {calculateQuoteTotals.discountAmount > 0 && (
-                      <div className="flex justify-between text-sm"><span className="text-white/70">İndirim (%{quoteDiscount})</span><span className="font-bold text-rose-300 tabular-nums">- ₺ {formatPrice(calculateQuoteTotals.discountAmount)}</span></div>
+                      <div className="flex justify-between text-sm"><span className="text-white/70">İndirim (%{pctText(quoteDiscount)})</span><span className="font-bold text-rose-300 tabular-nums">- ₺ {formatPrice(calculateQuoteTotals.discountAmount)}</span></div>
                     )}
                     {calculateQuoteTotals.laborCost > 0 && (
                       <div className="flex justify-between text-sm"><span className="text-white/70">İşçilik</span><span className="font-bold tabular-nums">+ ₺ {formatPrice(calculateQuoteTotals.laborCost)}</span></div>
@@ -10166,7 +10170,7 @@ function AppInner() {
                   <div className="bg-white rounded-2xl border border-slate-200 shadow-sm p-4 grid grid-cols-2 gap-3">
                     <div>
                       <div className="text-[11px] font-black uppercase tracking-wider text-slate-500 mb-1">İndirim %</div>
-                      <input type="number" min="0" max="100" value={quoteDiscount} onChange={(e) => setQuoteDiscount(parseFloat(e.target.value) || 0)} className="w-full h-9 px-2 rounded-lg border border-slate-200 text-sm text-right tabular-nums focus:outline-none focus:ring-2 focus:ring-emerald-500" />
+                      <input type="number" min="0" max="100" value={round2(quoteDiscount)} onChange={(e) => setQuoteDiscount(parseFloat(e.target.value) || 0)} className="w-full h-9 px-2 rounded-lg border border-slate-200 text-sm text-right tabular-nums focus:outline-none focus:ring-2 focus:ring-emerald-500" />
                     </div>
                     <div>
                       <div className="text-[11px] font-black uppercase tracking-wider text-slate-500 mb-1">İşçilik ₺</div>
@@ -10246,7 +10250,7 @@ function AppInner() {
                                   </span>
                                   {quote.discount_percentage > 0 && (
                                     <div className="text-[11px] text-rose-500 font-extrabold mt-1">
-                                      %{quote.discount_percentage} İndirim
+                                      %{pctText(quote.discount_percentage)} İndirim
                                     </div>
                                   )}
                                 </div>
@@ -11469,7 +11473,7 @@ function AppInner() {
                                 <>
                                   <div className="flex justify-between text-white/65"><span>Toplam</span><span className="tabular-nums font-semibold text-white/70 line-through">₺ {formatPrice(total + serviceDiscountTRY(s))}</span></div>
                                   <div className="flex justify-between items-center rounded-lg bg-rose-500/25 border border-rose-300/40 px-2.5 py-1.5 -mx-1">
-                                    <span className="font-bold text-rose-200">İndirim{s.discount_percent > 0 ? ` (%${s.discount_percent})` : ''}</span>
+                                    <span className="font-bold text-rose-200">İndirim{s.discount_percent > 0 ? ` (%${pctText(s.discount_percent)})` : ''}</span>
                                     <span className="tabular-nums font-black text-rose-200 text-base">-₺ {formatPrice(serviceDiscountTRY(s))}</span>
                                   </div>
                                   <div className="flex justify-between"><span className="font-semibold text-white">İndirimli Toplam</span><span className="tabular-nums font-bold text-white text-base">₺ {formatPrice(total)}</span></div>

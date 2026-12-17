@@ -3230,6 +3230,12 @@ async def update_quote(quote_id: str, quote_update: Dict[str, Any]):
         logger.error(f"Error updating quote: {e}")
         raise HTTPException(status_code=500, detail=f"Error updating quote: {str(e)}")
 
+def _pct_txt(pct) -> str:
+    """İndirim yüzdesi etiketi: en çok 1 ondalık (20.02006 → ' (%20)', 3.34 → ' (%3,3)'). Sıfıra yuvarlanırsa boş."""
+    r = round(float(pct or 0), 1)
+    return f" (%{r:g})".replace(".", ",") if r else ""
+
+
 class PDFQuoteGenerator:
     def __init__(self):
         self.setup_fonts()
@@ -3733,7 +3739,7 @@ class PDFQuoteGenerator:
         rows = [[Paragraph("Ara Toplam (Liste)", lbl), Paragraph(f"₺ {self._format_price_modern(total_list)}", valr)]]
         disc = quote_data.get('discount_percentage', 0)
         if disc > 0:
-            rows.append([Paragraph(f"İndirim (%{disc})", lbl),
+            rows.append([Paragraph(f"İndirim{_pct_txt(disc)}", lbl),
                 Paragraph(f"<font color='#dc2626'>− ₺ {self._format_price_modern(total_list*disc/100)}</font>", valr)])
         labor = quote_data.get('labor_cost', 0)
         if labor > 0:
@@ -4224,7 +4230,7 @@ class PDFQuoteGenerator:
         if discount_percentage > 0:
             discount_amount = total_list_price * (discount_percentage / 100)
             sub_data.append([
-                Paragraph(f"Uygulanan İndirim (%{discount_percentage})", label_style),
+                Paragraph(f"Uygulanan İndirim{_pct_txt(discount_percentage)}", label_style),
                 Paragraph(f"<font color='#dc2626'>− ₺ {self._format_price_modern(discount_amount)}</font>", value_style)
             ])
 
@@ -4777,7 +4783,7 @@ class PDFPackageGenerator(PDFQuoteGenerator):
         ]]
         if discount_percentage > 0:
             sub_data.append([
-                Paragraph(f"İndirim (%{discount_percentage})", label_style),
+                Paragraph(f"İndirim{_pct_txt(discount_percentage)}", label_style),
                 Paragraph(f"<font color='#dc2626'>− ₺ {self._format_price_modern(discount_amount)}</font>", value_style)
             ])
         if labor_cost > 0:
@@ -13997,8 +14003,8 @@ class PDFServiceGenerator(PDFContractGenerator):
         discount = min(float(svc.get("discount_amount") or 0), total)
         kdv_rate, kdv = _service_kdv(svc, total - discount)
         if discount > 0 or kdv > 0:
-            pct = svc.get("discount_percent")
-            pct_txt = f" (%{pct:g})" if pct else ""
+            # Tutardan hesapla: kayıtlı yüzde, sonradan kalem eklenince eskiyor
+            pct_txt = _pct_txt(discount / total * 100 if total else 0)
             # Beyaz zeminde okunur, BELİRGİN stiller (gt_sub_style lacivert panel
             # içindi, beyaz üstünde soluk kalıyordu)
             disc_label_style = ParagraphStyle(
