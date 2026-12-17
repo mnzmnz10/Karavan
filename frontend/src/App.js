@@ -7861,7 +7861,7 @@ function AppInner() {
                           </div>
                           <div className="text-center">
                             <div className="text-2xl font-bold text-red-600">- ₺ {formatPrice(calculatePackageTotals.discountAmount)}</div>
-                            <div className="text-sm text-red-500">İndirim ({packageDiscount}%)</div>
+                            <div className="text-sm text-red-500">İndirim (%{pctText(packageDiscount)})</div>
                           </div>
                           {packageLaborCost > 0 && (
                             <div className="text-center">
@@ -11473,7 +11473,7 @@ function AppInner() {
                                 <>
                                   <div className="flex justify-between text-white/65"><span>Toplam</span><span className="tabular-nums font-semibold text-white/70 line-through">₺ {formatPrice(total + serviceDiscountTRY(s))}</span></div>
                                   <div className="flex justify-between items-center rounded-lg bg-rose-500/25 border border-rose-300/40 px-2.5 py-1.5 -mx-1">
-                                    <span className="font-bold text-rose-200">İndirim{s.discount_percent > 0 ? ` (%${pctText(s.discount_percent)})` : ''}</span>
+                                    <span className="font-bold text-rose-200">İndirim{` (%${pctText(serviceDiscountTRY(s) / (total + serviceDiscountTRY(s)) * 100)})`}</span>
                                     <span className="tabular-nums font-black text-rose-200 text-base">-₺ {formatPrice(serviceDiscountTRY(s))}</span>
                                   </div>
                                   <div className="flex justify-between"><span className="font-semibold text-white">İndirimli Toplam</span><span className="tabular-nums font-bold text-white text-base">₺ {formatPrice(total)}</span></div>
