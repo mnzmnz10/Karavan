@@ -77,7 +77,7 @@ const statementText = (s) => {
   const left = net + kdv - got;
   L.push("", `*Toplam${kdv > 0 ? " (KDV dahil)" : ""}: ₺${money(net + kdv)}*`);
   if (got > 0) L.push(`Ödenen: ₺${money(got)}`);
-  L.push(left > 0.5 ? `*Kalan: ₺${money(left)}*` : "Ödeme tamamlandı, teşekkür ederiz.");
+  L.push(left >= 1 ? `*Kalan: ₺${money(left)}*` : "Ödeme tamamlandı, teşekkür ederiz.");
   return L.join("\n");
 };
 
@@ -124,7 +124,7 @@ function Row({ s, onOpen, onCycle, busy }) {
             <span>{fmtDate(s.arrival_date || s.created_at)}</span>
             {(() => { const b = dueBadge(s); return b ? <Pill color={b.color}>{b.label}</Pill> : null; })()}
             {!dueBadge(s) && daysIn(s) >= 3 && <Pill color="slate">{daysIn(s)} gün</Pill>}
-            {(() => { const left = serviceGrand(s) - collectedTRY(s); return left > 0.5 && serviceNet(s) > 0 ? <Pill color="red">Kalan ₺{money(left)}</Pill> : null; })()}
+            {(() => { const left = serviceGrand(s) - collectedTRY(s); return left >= 1 && serviceNet(s) > 0 ? <Pill color="red">Kalan ₺{money(left)}</Pill> : null; })()}
             {serviceNet(s) > 0 && <span className="m-tnum ml-auto shrink-0 text-[13px] font-extrabold" style={{ color: "var(--m-primary)" }}>₺{money(serviceGrand(s))}</span>}
           </div>
         </div>
@@ -233,7 +233,7 @@ function CollectionSheet({ open, onClose, onAdd, remaining = 0 }) {
             <option value="TRY">₺</option><option value="EUR">€</option><option value="USD">$</option>
           </select>
         </div>
-        {remaining > 0.5 && (currency === "TRY" || r > 0) && (
+        {remaining >= 1 && (currency === "TRY" || r > 0) && (
           <button type="button" onClick={() => setAmount(String(Math.round((currency === "TRY" ? remaining : remaining / r) * 100) / 100))} className="m-press rounded-full px-3 py-1 text-[12px] font-bold" style={{ background: "#fff1f2", color: "#e11d48" }}>
             Kalanın tamamı · ₺{money(remaining)}
           </button>
@@ -563,9 +563,9 @@ function Detail({ id, onClose, onEdit, onDeleted, onChanged, onRepeat, onOpenQuo
                 <div className="mt-2 space-y-1 border-t border-slate-100 pt-2 text-[13px]">
                   <div className="flex justify-between"><span style={{ color: "var(--m-ink-2)" }}>Tahsil edilen</span><span className="m-tnum font-semibold">₺{money(got)}</span></div>
                   <div className="flex justify-between">
-                    <span className="font-semibold" style={{ color: "var(--m-ink-2)" }}>{left < -0.5 ? "Fazla ödeme" : "Kalan"}</span>
-                    <span className="m-tnum text-[15px] font-extrabold" style={{ color: Math.abs(left) <= 0.5 ? "var(--m-primary-2)" : left > 0 ? "#e11d48" : "#d9820a" }}>
-                      {Math.abs(left) <= 0.5 ? "Ödendi" : `₺${money(Math.abs(left))}`}
+                    <span className="font-semibold" style={{ color: "var(--m-ink-2)" }}>{left <= -1 ? "Fazla ödeme" : "Kalan"}</span>
+                    <span className="m-tnum text-[15px] font-extrabold" style={{ color: Math.abs(left) < 1 ? "var(--m-primary-2)" : left > 0 ? "#e11d48" : "#d9820a" }}>
+                      {Math.abs(left) < 1 ? "Ödendi" : `₺${money(Math.abs(left))}`}
                     </span>
                   </div>
                 </div>
@@ -752,7 +752,7 @@ export default function Services({ go }) {
         if (statusF === "warranty") { if (!warrantyEnd(x)?.active) return false; }
         else if (statusF === "today") { if (dueBadge(x)?.label !== "Bugün teslim") return false; }
         else if (statusF === "overdue") { if (dueBadge(x)?.label !== "Gecikmiş") return false; }
-        else if (statusF === "unpaid") { if (!(serviceNet(x) > 0 && serviceGrand(x) - collectedTRY(x) > 0.5)) return false; }
+        else if (statusF === "unpaid") { if (!(serviceNet(x) > 0 && serviceGrand(x) - collectedTRY(x) >= 1)) return false; }
         else if (statusF && (x.status || "received") !== statusF) return false;
         if (!s) return true;
         // Telefon/plaka: boşluksuz rakam-harf karşılaştırması da (0555 111 22 33 ↔ 5551112233, 59 ABC 123 ↔ 59abc123)
@@ -784,7 +784,7 @@ export default function Services({ go }) {
   const warrantyCnt = useMemo(() => items.filter((x) => warrantyEnd(x)?.active).length, [items]);
   const todayCnt = useMemo(() => items.filter((x) => dueBadge(x)?.label === "Bugün teslim").length, [items]);
   const overdueCnt = useMemo(() => items.filter((x) => dueBadge(x)?.label === "Gecikmiş").length, [items]);
-  const unpaidCnt = useMemo(() => items.filter((x) => serviceNet(x) > 0 && serviceGrand(x) - collectedTRY(x) > 0.5).length, [items]);
+  const unpaidCnt = useMemo(() => items.filter((x) => serviceNet(x) > 0 && serviceGrand(x) - collectedTRY(x) >= 1).length, [items]);
   const openNew = () => { setFormInitial(null); setFormOpen(true); };
   const openEdit = (rec) => { setSelId(null); setFormInitial(rec); setFormOpen(true); };
   // Tekrar gelen müşteri: müşteri + araç dolu yeni kayıt (taslak kullanılmaz — fromQuote ile aynı davranış)

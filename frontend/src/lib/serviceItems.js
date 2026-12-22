@@ -117,5 +117,5 @@ export const productCostFields = (p, liveRates) => {
   const own = p.best_discounted_price != null ? parseFloat(p.best_discounted_price) : parseFloat(p.discounted_price);
   const cost_currency = p.currency || 'TRY';
   const live = parseFloat(liveRates?.[cost_currency]);
-  return { unit_cost: (own > 0 ? own : list) || 0, cost_currency, cost_rate: cost_currency !== 'TRY' && live > 0 ? live.toFixed(2) : '' };
+  return { unit_cost: (own > 0 ? own : list) || 0, cost_currency, cost_rate: cost_currency !== 'TRY' && live > 0 ? (Math.floor(live * 100 + 1e-9) / 100).toFixed(2) : '' };
 };
