@@ -83,6 +83,8 @@ function SectionEndDrop({ id, disabled, children }) {
 
 // İndirim yüzdesi yalnız gösterimde yuvarlanır; kayıttaki tam değer net tutarı tutturur
 const pctText = (p) => (Number(p) || 0).toLocaleString('tr-TR', { maximumFractionDigits: 1 });
+// Kur 2 haneye KESİLİR, yuvarlanmaz (55.0896 → "55.08"); 1e-9 kayan nokta payı.
+const kur2 = (r) => (Math.floor((Number(r) || 0) * 100 + 1e-9) / 100).toFixed(2);
 const round2 = (p) => Math.round((Number(p) || 0) * 100) / 100;
 
 function AppInner() {
@@ -1896,7 +1898,7 @@ function AppInner() {
     const item = { name: p.name, qty: 1, unit_price: list, ...productCostFields(p, exchangeRates), currency, rate: '' };
     if (currency !== 'TRY') {
       const live = parseFloat(exchangeRates?.[currency]);
-      if (live > 0) item.rate = live.toFixed(2);
+      if (live > 0) item.rate = kur2(live);
     }
     setServiceForm((f) => ({ ...f, items: [...(f.items || []), item] }));
     setServiceItemSearch('');
@@ -1913,14 +1915,14 @@ function AppInner() {
     }
     if (field === 'cost_currency') {
       const live = parseFloat(exchangeRates?.[value]);
-      items[idx].cost_rate = value !== 'TRY' && live > 0 ? live.toFixed(2) : '';
+      items[idx].cost_rate = value !== 'TRY' && live > 0 ? kur2(live) : '';
     }
     if (field === 'currency') {
       if (value === 'TRY') {
         items[idx].rate = '';
       } else {
         const live = parseFloat(exchangeRates?.[value]);
-        items[idx].rate = live > 0 ? live.toFixed(2) : '';
+        items[idx].rate = live > 0 ? kur2(live) : '';
       }
     }
     return { ...f, items };
@@ -1989,7 +1991,7 @@ function AppInner() {
         collections[idx].rate = '';
       } else {
         const live = parseFloat(exchangeRates?.[v]);
-        collections[idx].rate = live > 0 ? live.toFixed(2) : '';
+        collections[idx].rate = live > 0 ? kur2(live) : '';
       }
     }
     return { ...f, collections };
@@ -3719,7 +3721,7 @@ function AppInner() {
       const item = { name: p.name, qty, unit_price: list, ...productCostFields(p, exchangeRates), currency, rate: '' };
       if (currency !== 'TRY') {
         const live = parseFloat(exchangeRates?.[currency]);
-        if (live > 0) item.rate = live.toFixed(2);
+        if (live > 0) item.rate = kur2(live);
       }
       return item;
     });
@@ -5838,7 +5840,7 @@ function AppInner() {
                   <>
                   <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
                     {/* Sıfırdan Sözleşme — her zaman sabit en başta */}
-                    <button type="button" onClick={() => { const liveKur = exchangeRates?.EUR ? parseFloat(exchangeRates.EUR).toFixed(2) : '35.00'; setNewContractForm({ title: '', customer_name: '', customer_phone: '', customer_tc: '', notes: '', kur: liveKur }); setNewContractDialogOpen(true); }} className="group bg-blue-50/40 hover:bg-blue-50 rounded-2xl border-2 border-dashed border-blue-300 hover:border-blue-400 transition-colors p-5 flex flex-col items-center justify-center text-center gap-2 min-h-[170px]">
+                    <button type="button" onClick={() => { const liveKur = exchangeRates?.EUR ? kur2(exchangeRates.EUR) : '35.00'; setNewContractForm({ title: '', customer_name: '', customer_phone: '', customer_tc: '', notes: '', kur: liveKur }); setNewContractDialogOpen(true); }} className="group bg-blue-50/40 hover:bg-blue-50 rounded-2xl border-2 border-dashed border-blue-300 hover:border-blue-400 transition-colors p-5 flex flex-col items-center justify-center text-center gap-2 min-h-[170px]">
                       <div className="w-12 h-12 rounded-2xl bg-blue-600 text-white flex items-center justify-center shadow-sm group-hover:scale-105 transition-transform"><Plus className="w-6 h-6" /></div>
                       <div className="font-bold text-blue-700">Sıfırdan Sözleşme Yap</div>
                       <div className="text-xs text-blue-500/80">Katalogdan yeni sözleşme oluştur</div>
@@ -11214,8 +11216,8 @@ function AppInner() {
                         const collected = adv + serviceCollectedTRY(serviceForm.collections);
                         const remaining = grand - collected;
                         const pct = grand > 0 ? Math.max(0, Math.min(100, Math.round(collected / grand * 100))) : 0;
-                        const st = grand <= 0 ? null : (remaining <= 0.01 ? { t: 'TAMAMLANDI', c: 'bg-emerald-500' } : (collected > 0.01 ? { t: `ÖDEME %${pct}`, c: 'bg-amber-500' } : { t: 'ÖDENMEDİ', c: 'bg-rose-500' }));
-                        const over = remaining < -0.01;
+                        const st = grand <= 0 ? null : (remaining < 1 ? { t: 'TAMAMLANDI', c: 'bg-emerald-500' } : (collected > 0.01 ? { t: `ÖDEME %${pct}`, c: 'bg-amber-500' } : { t: 'ÖDENMEDİ', c: 'bg-rose-500' }));
+                        const over = remaining <= -1; // 1 TL altı kur küsuratı fazla ödeme sayılmaz
                         return (
                           <div className="mt-3 rounded-xl bg-gradient-to-r from-[#1B3A5C] to-[#15293f] text-white px-4 py-3 space-y-2">
                             <div className="flex items-center justify-between text-sm">
@@ -11370,7 +11372,7 @@ function AppInner() {
                 const collected = serviceCollectedTotalTRY(s);
                 const remaining = Math.max(grand - collected, 0);
                 const pct = grand > 0 ? Math.max(0, Math.min(100, Math.round(collected / grand * 100))) : 0;
-                const payStatus = grand <= 0 ? null : (remaining <= 0.01 ? { t: 'TAMAMLANDI', c: 'bg-emerald-500' } : (collected > 0.01 ? { t: `ÖDEME %${pct}`, c: 'bg-amber-500' } : { t: 'ÖDENMEDİ', c: 'bg-rose-500' }));
+                const payStatus = grand <= 0 ? null : (remaining < 1 ? { t: 'TAMAMLANDI', c: 'bg-emerald-500' } : (collected > 0.01 ? { t: `ÖDEME %${pct}`, c: 'bg-amber-500' } : { t: 'ÖDENMEDİ', c: 'bg-rose-500' }));
                 return (
                   <div className="space-y-4">
                     <div className="flex flex-wrap items-center justify-between gap-3">
@@ -11625,7 +11627,7 @@ function AppInner() {
                     const cardCost = (s.items || []).length > 0 ? serviceItemsCostTotal(s.items) : 0;
                     const cardProfit = total - cardCost;
                     const cardMargin = total > 0 ? Math.round(cardProfit / total * 100) : 0;
-                    const payStatus = grand <= 0 ? null : (collected - grand > 0.01 ? { t: 'FAZLA ÖDEME', c: 'bg-violet-500 text-white' } : (remaining <= 0.01 ? { t: 'TAMAMLANDI', c: 'bg-emerald-500 text-white' } : (collected > 0.01 ? { t: `ÖDEME %${pct}`, c: 'bg-amber-500 text-white' } : { t: 'ÖDENMEDİ', c: 'bg-rose-500 text-white' })));
+                    const payStatus = grand <= 0 ? null : (collected - grand >= 1 ? { t: 'FAZLA ÖDEME', c: 'bg-violet-500 text-white' } : (remaining < 1 ? { t: 'TAMAMLANDI', c: 'bg-emerald-500 text-white' } : (collected > 0.01 ? { t: `ÖDEME %${pct}`, c: 'bg-amber-500 text-white' } : { t: 'ÖDENMEDİ', c: 'bg-rose-500 text-white' })));
                     return (
                       <div key={s.id} className="bg-white rounded-2xl border border-slate-200 shadow-sm hover:shadow-md transition-shadow p-5 flex flex-col gap-3">
                         <div className="flex items-start justify-between gap-3">

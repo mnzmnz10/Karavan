@@ -251,14 +251,15 @@ test("servis tahsilat: kalan hesap, USD tahsilat ekle (kur), sil", async () => {
   await setVal(document.body.querySelector('input[placeholder="Tutar"]'), "500");
   const sel = document.body.querySelector("select");
   await act(async () => { sel.value = "USD"; sel.dispatchEvent(new Event("change", { bubbles: true })); });
-  expect(document.body.querySelector('input[placeholder="kur"]').value).toBe("48.84");
+  // kur keserek alınır: 48.838 → 48.83
+  expect(document.body.querySelector('input[placeholder="kur"]').value).toBe("48.83");
   const saves = Array.from(document.body.querySelectorAll("button")).filter((b) => b.textContent.trim() === "Kaydet");
   await click(saves.at(-1));
   const api = require("../api");
   const p = api.__calls.svcUpdate.at(-1);
   expect(p.collections.length).toBe(2);
-  expect(p.collections[1]).toMatchObject({ amount: 500, currency: "USD", rate: 48.84 });
-  expect(text()).toContain(`Kalan₺${money(40000 - 500 * 48.84)}`);
+  expect(p.collections[1]).toMatchObject({ amount: 500, currency: "USD", rate: 48.83 });
+  expect(text()).toContain(`Kalan₺${money(40000 - 500 * 48.83)}`);
   await click(document.body.querySelector('button[aria-label="Tahsilatı sil"]'));
   expect(api.__calls.svcUpdate.at(-1).collections.map((c) => c.id)).not.toContain("c1");
 });

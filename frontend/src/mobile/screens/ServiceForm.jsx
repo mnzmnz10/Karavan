@@ -259,7 +259,7 @@ export default function ServiceForm({ open, initial, onClose, onSaved, prodCost 
     const n = { ...it, [k]: v };
     // Girilmiş maliyet, satış para birimi değişince eski birimde kalır
     if (k === "currency" && !it.cost_currency && it.unit_cost !== "" && it.unit_cost != null) { n.cost_currency = it.currency || "TRY"; n.cost_rate = it.rate ?? ""; }
-    if (k === "cost_currency") n.cost_rate = v !== "TRY" && liveRates[v] > 0 ? Number(liveRates[v]).toFixed(2) : "";
+    if (k === "cost_currency") n.cost_rate = v !== "TRY" && liveRates[v] > 0 ? (Math.floor(Number(liveRates[v]) * 100 + 1e-9) / 100).toFixed(2) : "";
     return n;
   }));
   const delItem = (i) => set("items", removeItemWithSubs(f.items, i)); // ana kalem alt kalemleriyle gider

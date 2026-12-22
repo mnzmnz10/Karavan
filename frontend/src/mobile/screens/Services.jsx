@@ -205,7 +205,7 @@ function CollectionSheet({ open, onClose, onAdd, remaining = 0 }) {
     ratesApi.get().then((r) => { if (r && r.EUR) { setLive(r); cache.set("rates", r); } }).catch(() => {});
   }, [open]);
   // Döviz değişince kur DAİMA o dövizin güncel kuruna (masaüstü ile aynı); kullanıcı ezebilir
-  const onCur = (c) => { setCurrency(c); setRate(c === "TRY" ? "" : (Number(live[c]) > 0 ? Number(live[c]).toFixed(2) : "")); };
+  const onCur = (c) => { setCurrency(c); setRate(c === "TRY" ? "" : (Number(live[c]) > 0 ? (Math.floor(Number(live[c]) * 100 + 1e-9) / 100).toFixed(2) : "")); };
   const amt = parseFloat(amount) || 0;
   const r = parseFloat(rate) || 0;
   const save = async () => {
